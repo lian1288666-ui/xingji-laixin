@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="用 24 道日常情境题了解自己的社交节奏、沟通偏好以及在关系中看重的事。">
+<title>星际来信 · 24 题相处风格测试</title>
+<style>
+:root{color-scheme:dark;--ink:#fff5ef;--soft:#dfcbd9;--pink:#ffd4c2;--line:#674d70;--panel:#241b33}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 68% 5%,#52334f,transparent 58%),#151222;color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:600px;margin:auto;padding:24px clamp(16px,5vw,34px) 42px}header,footer{color:var(--soft);font-size:.88rem}header{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}footer{text-align:center;margin:22px 0}
+.hero{text-align:center;padding:30px 0 24px}.moon{margin:0 auto 24px;width:114px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 27%,#fff4d6,#f8b290 58%,#b55e78);box-shadow:0 0 48px #ffbb9360;position:relative}.moon:after{content:"";position:absolute;inset:32% -23%;border:1px solid #ffe2cf;border-radius:50%;transform:rotate(-26deg)}
+h1,h2{font-family:"Songti SC","SimSun",serif;line-height:1.3;margin:0 0 12px}h1{font-size:clamp(2.35rem,8vw,3.6rem)}h2{font-size:1.48rem}p{margin:0 0 14px}.muted{color:var(--soft)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:clamp(16px,5vw,28px)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px;margin-bottom:16px}.tile{border:1px solid var(--line);border-radius:13px;padding:14px;color:var(--soft)}.tile strong{display:block;color:var(--ink);font-size:1.1rem}
+button,input{font:inherit}button{border-radius:12px;min-height:46px;padding:9px 15px;cursor:pointer}button.primary{color:#301b2c;background:var(--pink);border:0;font-weight:700;width:100%}button.secondary,.option{background:#332540;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #ffebad;outline-offset:3px}
+.options{display:grid;gap:9px;margin:18px 0}.option{text-align:left}.option[aria-pressed=true]{background:#56374f;border-color:var(--pink);box-shadow:inset 3px 0 var(--pink)}.actions{display:flex;gap:10px}.actions .secondary{flex:none}.progress{margin-bottom:18px;color:var(--soft)}progress{display:block;width:100%;height:8px;accent-color:var(--pink);margin-top:7px}.number{font:inherit;color:inherit;background:#171122;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;margin:6px 0 14px}.result{font-size:clamp(1.65rem,6vw,2.4rem);color:var(--pink);display:block;margin:4px 0 8px}.glyph{font-family:system-ui,sans-serif}.error{color:#ffb9be}.muted:last-child{margin-bottom:0}
+.profile{margin:0 0 20px;padding:18px;border:1px solid var(--line);border-left:3px solid var(--pink);border-radius:12px;background:#2e223d}.profile h2{font-family:inherit;font-size:.9rem;color:var(--soft);margin-bottom:6px}.profile strong{display:block;font-size:clamp(1.15rem,4vw,1.4rem);color:var(--pink);margin-bottom:8px}
+</style>
+<main>
+<header><strong>星际来信</strong><span>相处风格测试</span></header>
+<div id="screen"></div>
+<footer>结果根据本次选择生成，仅供自我观察。</footer>
+</main>
+<script>
+"use strict";
+const original = [
+  ["朋友说周末有个陌生人很多的聚会，你会？",["主动去认识新朋友","和熟人一起去，到场再看","更愿意和两三个朋友小聚","先忙完自己的事，有空再约"]],
+  ["遇到聊得来的人，你通常会？",["直接提议下次见面","多聊几次看看是否合拍","从日常相处慢慢了解","等自己确定想投入再向前一步"]],
+  ["你现在愿意为一段新关系留出多少时间？",["我已经腾出不少时间","每周可以安排一次见面","目前只能偶尔约见","想先把现阶段的生活安顿好"]],
+  ["什么最能让你确认想继续相处？",["见面时双方都很主动","能保持自然又持续的联系","看见对方在小事上说到做到","彼此的生活节奏相处起来舒服"]],
+  ["和刚认识的人一起度过半天，你更喜欢什么安排？",["一起学攀岩或跳舞","找一家安静的餐馆","逛书店，随意聊聊","看电影，再去散步"]],
+  ["对方做哪件事最容易打动你？",["鼓励我去做一直想尝试的事","记得我的习惯并提前安排","认真回应我提出的新奇想法","察觉情绪，愿意花时间听我说"]],
+  ["发生分歧时，你最喜欢怎样沟通？",["尽快把话说开","先讲事实，再商量下一步","一起找一个新的解决办法","先让双方缓一缓，再聊感受"]],
+  ["你更偏爱哪种相处细节？",["临时起意也能玩得尽兴","日常里有可预期的照顾","总有新的话题可以分享","不说话也能感到彼此在场"]]
+];
+const paceQuestions = [
+  ["在一个刚加入的兴趣小组里，你会？",["主动约大家一起练习","先找一位聊得来的人","参加几次再熟悉大家","按自己的节奏参加就好"]],
+  ["有人邀你参加下周的活动，但你不认识其他人。你会？",["有兴趣就马上答应","先问问都有谁","看看能不能带个熟人","等有更合适的机会再去"]],
+  ["认识一个有共同爱好的人后，你会？",["当天就分享相关内容","有合适的话题时发消息","下次碰面再聊","先把正在忙的事做好"]],
+  ["如果想把点头之交变成朋友，你会怎么做？",["直接提出一起参加活动","找一个共同话题开聊","靠几次自然碰面熟络起来","遇到顺其自然的机会就好"]],
+  ["哪种社交安排对你最舒服？",["随时可以临时约","提前几天约好","只在比较空的时候约","给独处留出大部分时间"]],
+  ["认识新朋友时，你一般什么时候会聊到自己的生活？",["聊得开心就会分享","找到共同点后会分享","熟悉一阵才会分享","很久以后才会聊个人的事"]],
+  ["一次活动结束后，有人提议大家以后常聚。你会？",["主动提几个日期","看有空就参加","先看看其他人的安排","暂时没有固定聚会的打算"]],
+  ["如果最近生活突然变忙，你会怎么安排社交？",["保留原来的约见","把见面改成短一些","等忙完一段再约","先把精力放回自己的生活"]]
+];
+const styleQuestions = [
+  ["一起计划半天空闲时间，你喜欢对方怎么提议？",["挑一件谁都没试过的事","把路线和时间提前安排好","列几个点子，一起挑","先问大家今天想放松还是热闹"]],
+  ["你发来一段自己做的小作品，最喜欢收到什么反馈？",["真有意思，下次我们做点更大胆的","我特别喜欢你改过的这个小细节","你是怎么想到这个点子的","看得出来你花了很多心思"]],
+  ["你有点犹豫要不要尝试新爱好，希望对方怎么回应？",["陪我先试一次","帮我从容易的第一步开始","一起研究几种不同玩法","先听我说说在担心什么"]],
+  ["约好的活动临时取消，什么反应最合你意？",["马上找附近的新活动","先确认改期和后续安排","一起想几个好玩的备选","先问大家是不是有点失望"]],
+  ["小组任务陷入僵局时，你更欣赏谁？",["敢带大家先试一次的人","把任务拆开并按时收尾的人","从新角度提出办法的人","愿意照顾被忽略意见的人"]],
+  ["收到一份小礼物，哪种最让你开心？",["能立刻一起玩的东西","正好用得上的东西","有故事或巧思的小物件","能让你想起一段共同回忆的东西"]],
+  ["当你想分享一件好事，哪种回应最对你的胃口？",["兴奋地提议马上庆祝","记下这一天，过阵子还会提起","追问最有意思的细节","听懂这件事为什么对你重要"]],
+  ["长期相处时，哪一件事最能让你觉得合拍？",["对方总愿意一起尝试","彼此做过的承诺都算数","聊同一件事也能发现新角度","愿意接住彼此不太轻松的情绪"]]
+];
+const teenPace = [
+  ["第一次参加社团活动，你会怎么做？",["主动和旁边的人打招呼","有熟人一起时更愿意开口","听大家聊一会儿再加入","先完成活动内容，有机会再聊"]],
+  ["同桌跟你聊起共同喜欢的作品，你会？",["马上提议一起找更多相关作品","下次见面继续聊","留意以后有没有一起做事的机会","有合适的话题再聊就好"]],
+  ["如果兴趣小组每周都有活动，你愿意怎么参与？",["几乎每次都去","时间合适就固定参加","只挑自己特别喜欢的活动","先按自己的安排，偶尔去看看"]],
+  ["认识一个新朋友时，你更喜欢怎么开始？",["一起做点有趣的事","见面时经常聊几句","同一件事合作几次","慢慢找到彼此都舒服的距离"]]
+];
+const teenStyle = [
+  ["和朋友一起过周末，哪种安排最吸引你？",["试一项新运动","一起做点小吃或手工","逛展或交换喜欢的书","找个轻松的地方散步"]],
+  ["你做完一个有难度的展示，哪种回应最鼓励你？",["你敢上台这点很棒","我注意到你把难的部分讲清楚了","你这个角度让我想到另一种解释","紧张的时候一定不容易，我愿意听你说"]],
+  original[6],
+  original[7]
+];
+const screen = document.querySelector("#screen");
+const split = 12;
+// Positions in the second half that ask how people talk or respond.
+const communicationQuestions = [1, 2, 5, 6, 7, 10];
+let questions = [];
+let index = 0;
+let answers = [];
+function focusView(){screen.querySelector("h1, h2")?.focus();}
+function showHome(){
+  index = 0;
+  answers = [];
+  screen.innerHTML = `<div class="hero"><div class="moon" aria-hidden="true"></div>
+    <h1 tabindex="-1">24 题相处风格测试</h1>
+    <p class="muted">看看你怎样认识新朋友、喜欢怎样的沟通，以及在关系里最看重什么。</p></div>
+    <section class="panel"><h2>选择适合你的情境</h2>
+    <p class="muted">两个版本各 24 道题，一屏一题，无需填写个人信息。</p>
+    <button type="button" class="primary" id="adult">开始成人版</button>
+    <button type="button" class="secondary" id="teen" style="width:100%;margin-top:10px">开始青少年版</button>
+    <p class="muted" style="margin-top:10px">青少年版包含同学、社团和朋友之间的日常情境。</p></section>`;
+  function start(isTeen){
+    questions = isTeen
+      ? [...teenPace, ...paceQuestions, ...teenStyle, ...styleQuestions]
+      : [...original.slice(0,4), ...paceQuestions, ...original.slice(4), ...styleQuestions];
+    showQuestion();
+  }
+  screen.querySelector("#adult").onclick = () => start(false);
+  screen.querySelector("#teen").onclick = () => start(true);
+}
+function showQuestion(){
+  const [prompt, choices] = questions[index];
+  const order = choices.map((_, i) => (i + index) % choices.length);
+  screen.innerHTML = `<div class="hero"><h1 tabindex="-1">${index < split ? "社交节奏" : "相处偏好"}</h1></div>
+    <section class="panel"><div class="progress">第 ${index + 1} / ${questions.length} 题
+    <progress value="${index + 1}" max="${questions.length}" aria-label="答题进度"></progress></div>
+    <h2 id="question">${prompt}</h2><div class="options" role="group" aria-labelledby="question">
+    ${order.map(i => `<button class="option" data-choice="${i}" aria-pressed="${answers[index] === i}">${choices[i]}</button>`).join("")}
+    </div><div class="actions"><button class="secondary" id="back" ${index === 0 ? "disabled" : ""}>上一题</button>
+    <button class="primary" id="next" ${answers[index] === undefined ? "disabled" : ""}>${index === questions.length-1 ? "查看结果" : "下一题"}</button></div></section>`;
+  const next = screen.querySelector("#next");
+  for (const option of screen.querySelectorAll(".option")){
+    option.onclick = () => {
+      answers[index] = Number(option.dataset.choice);
+      for (const button of screen.querySelectorAll(".option")){
+        button.setAttribute("aria-pressed", String(button === option));
+      }
+      next.disabled = false;
+    };
+  }
+  screen.querySelector("#back").onclick = () => { index--; showQuestion(); };
+  next.onclick = () => {
+    if (answers[index] === undefined) return;
+    if (index === questions.length-1) showResult();
+    else { index++; showQuestion(); }
+  };
+  focusView();
+}
+function leadingLabels(choices, labels){
+  const counts = [0,0,0,0];
+  choices.forEach(choice => counts[choice]++);
+  const highest = Math.max(...counts);
+  return labels.filter((_, i) => counts[i] === highest);
+}
+function showResult(){
+  const pace = answers.slice(0,split).reduce((total, answer) => total + answer, 0);
+  const paceBand = pace <= 9 ? 0 : pace <= 21 ? 1 : pace <= 30 ? 2 : 3;
+  const preference = answers.slice(split);
+  const communication = leadingLabels(
+    communicationQuestions.map(position => preference[position]),
+    ["直接回应","具体务实","交换想法","先听感受"]
+  );
+  const paceProfiles = [
+    ["主动亲切", "有共同话题时，你通常愿意先开口，也乐于提出下一次一起做什么。"],
+    ["随和有分寸", "你愿意认识新人，找到共同兴趣或遇到合适的场合时，更容易主动。"],
+    ["慢热细心", "你倾向于先观察，通过几次自然相处建立熟悉感，然后再分享自己的想法。"],
+    ["内敛安静", "你喜欢留一点时间观察和独处，在熟悉、自在的关系里更愿意表达。"]
+  ];
+  const styleProfiles = [
+    ["喜欢一起尝试", "你容易被行动和新鲜感带动，一起做过的事也会成为你记住一段关系的方式。"],
+    ["看重稳定和守约", "细节里的照顾和说到做到，比偶尔的惊喜更容易让你觉得相处踏实。"],
+    ["喜欢有来有回的交流", "你享受交换想法，也容易因为一个新话题或一个不同的角度对别人产生兴趣。"],
+    ["看重倾听和理解", "你喜欢对方给彼此留出表达的空间，也会留意相处时的感受有没有被接住。"]
+  ];
+  const [paceLabel, paceDetail] = paceProfiles[paceBand];
+  const topStyles = leadingLabels(
+    preference.filter((_, position) => !communicationQuestions.includes(position)), styleProfiles
+  );
+  const [styleLabel, styleDetail] = topStyles[0];
+  const mixed = topStyles.length > 1;
+  const profile = `<section class="profile" aria-labelledby="profile-heading">
+    <h2 id="profile-heading">你的相处画像</h2>
+    <strong>${paceLabel}，${mixed ? "有几种相处偏好并列" : styleLabel}</strong>
+    <p class="muted">${paceDetail}${mixed ? `这些偏好在你的答案中并列最高：${topStyles.map(([label]) => label).join("、")}。` : styleDetail}</p>
+    </section>`;
+  screen.innerHTML = `<div class="hero"><h1 tabindex="-1">你的相处风格</h1></div>
+    <section class="panel">${profile}
+    <div class="grid">
+      <div class="tile">社交节奏<strong>${paceLabel}</strong></div>
+      <div class="tile">沟通偏好<strong>${communication.join("、")}</strong></div>
+      <div class="tile">关系里看重什么<strong>${topStyles.map(([label]) => label).join("、")}</strong></div>
+    </div>
+    <details><summary>结果是怎么算的？</summary><p class="muted">前 12 题反映你的社交节奏。后 12 题里，6 道关于回应和沟通的题生成沟通偏好，另外 6 道关于日常相处的题反映你在关系里看重什么。同一维度有并列结果时会一起显示。</p></details>
+    <div class="actions" style="margin-top:16px"><button class="primary" id="again">重新测试</button></div></section>`;
+  screen.querySelector("#again").onclick = () => { showHome(); focusView(); };
+  focusView();
+}
+showHome();
+</script>
+</html>
